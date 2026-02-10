@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logg inn - Oslo Børs Aksjescreener</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0b0f;
+            --bg-secondary: #101014;
+            --bg-card: #16161e;
+            --bg-hover: rgba(255, 255, 255, 0.06);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8b8b9e;
+            --text-tertiary: #52526a;
+            --accent: #4a7dff;
+            --accent-hover: #5d8eff;
+            --accent-muted: rgba(74, 125, 255, 0.12);
+            --accent-groenn: #2ecc71;
+            --accent-roed: #e74c3c;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .auth-page {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+        }
+
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .auth-brand-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+        .auth-brand-dot {
+            color: var(--accent);
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 36px 32px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 32px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .auth-tab.aktiv {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .auth-tab:hover:not(.aktiv) {
+            color: var(--text-primary);
+        }
+
+        .auth-panel { display: none; }
+        .auth-panel.aktiv { display: block; }
+
+        .auth-tittel {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 6px;
+        }
+        .auth-beskrivelse {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .auth-felt {
+            margin-bottom: 18px;
+        }
+        .auth-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .auth-input::placeholder {
+            color: var(--text-tertiary);
+        }
+        .auth-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-muted);
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 13px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            margin-top: 8px;
+        }
+        .auth-submit:hover {
+            background: var(--accent-hover);
+        }
+        .auth-submit:active {
+            transform: scale(0.98);
+        }
+        .auth-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-melding {
+            text-align: center;
+            font-size: 0.85rem;
+            min-height: 1.4em;
+            margin-top: 20px;
+        }
+        .auth-melding.feil { color: var(--accent-roed); }
+        .auth-melding.suksess { color: var(--accent-groenn); }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 28px;
+        }
+        .auth-tilbake {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .auth-tilbake:hover {
+            color: var(--text-primary);
+        }
+        .auth-tilbake svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .auth-passord-krav {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            margin-top: 6px;
+        }
+
+        .auth-suksess-boks {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .auth-suksess-boks.aktiv { display: block; }
+        .auth-suksess-ikon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(46, 204, 113, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .auth-suksess-ikon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--accent-groenn);
+        }
+        .auth-suksess-tittel {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .auth-suksess-tekst {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .auth-page { padding: 16px; }
+            .auth-card { padding: 28px 20px; }
+            .auth-tittel { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-brand">
+            <span class="auth-brand-name">Oslo Børs Aksjescreener<span class="auth-brand-dot">.</span></span>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab aktiv" data-panel="login">Logg inn</button>
+                <button class="auth-tab" data-panel="signup">Opprett konto</button>
+            </div>
+
+            <!-- Login panel -->
+            <div id="panel-login" class="auth-panel aktiv">
+                <h1 class="auth-tittel">Velkommen tilbake</h1>
+                <p class="auth-beskrivelse">Logg inn for å få tilgang til din konto</p>
+
+                <div class="auth-felt">
+                    <label class="auth-label" for="login-epost">E-postadresse</label>
+                    <input id="login-epost" class="auth-input" type="email" placeholder="din@epost.no" autocomplete="email">
+                </div>
+                <div class="auth-felt">
+                    <label class="auth-label" for="login-passord">Passord</label>
+                    <input id="login-passord" class="auth-input" type="password" placeholder="Skriv inn passord" autocomplete="current-password">
+                </div>
+
+                <button id="login-btn" class="auth-submit">Logg inn</button>
+                <p id="login-melding" class="auth-melding"></p>
+            </div>
+
+            <!-- Signup panel -->
+            <div id="panel-signup" class="auth-panel">
+                <h1 class="auth-tittel">Opprett konto</h1>
+                <p class="auth-beskrivelse">Kom i gang med Oslo Børs Aksjescreener</p>
+
+                <div id="signup-form-innhold">
+                    <div class="auth-felt">
+                        <label class="auth-label" for="signup-brukernavn">Brukernavn</label>
+                        <input id="signup-brukernavn" class="auth-input" type="text" placeholder="Velg et brukernavn" autocomplete="username">
+                    </div>
+                    <div class="auth-felt">
+                        <label class="auth-label" for="signup-epost">E-postadresse</label>
+                        <input id="signup-epost" class="auth-input" type="email" placeholder="din@epost.no" autocomplete="email">
+                    </div>
+                    <div class="auth-felt">
+                        <label class="auth-label" for="signup-passord">Passord</label>
+                        <input id="signup-passord" class="auth-input" type="password" placeholder="Velg et passord" autocomplete="new-password">
+                        <p class="auth-passord-krav">Minimum 6 tegn</p>
+                    </div>
+
+                    <button id="signup-btn" class="auth-submit">Opprett konto</button>
+                    <p id="signup-melding" class="auth-melding"></p>
+                </div>
+
+                <div id="signup-suksess" class="auth-suksess-boks">
+                    <div class="auth-suksess-ikon">
+                        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="auth-suksess-tittel">Konto opprettet!</p>
+                    <p class="auth-suksess-tekst">Vi har sendt en bekreftelseslenke til e-posten din. Sjekk innboksen og klikk lenken for å aktivere kontoen.</p>
+                    <button class="auth-submit" onclick="byttTab('login')">Gå til innlogging</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-footer">
+            <a href="index.html" class="auth-tilbake">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                Tilbake til screener
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    (function() {
+        const SUPABASE_URL = 'https://iybjagebfehfeugbjsru.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XtJlxxUjNYSNiOi7EacoVw_LmhQC9oP';
+
+        let sb = null;
+        try {
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch (e) {
+            console.error('Supabase init feilet:', e);
+            return;
+        }
+
+        // Sjekk om allerede innlogget
+        sb.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Tab-veksling
+        const tabs = document.querySelectorAll('.auth-tab');
+        window.byttTab = function(panel) {
+            tabs.forEach(t => t.classList.toggle('aktiv', t.dataset.panel === panel));
+            document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('aktiv'));
+            document.getElementById('panel-' + panel).classList.add('aktiv');
+        };
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => byttTab(tab.dataset.panel));
+        });
+
+        function visMelding(id, tekst, erFeil) {
+            const el = document.getElementById(id);
+            el.textContent = tekst;
+            el.className = 'auth-melding ' + (erFeil ? 'feil' : 'suksess');
+            if (tekst) setTimeout(() => { el.textContent = ''; el.className = 'auth-melding'; }, 6000);
+        }
+
+        // Login
+        const loginBtn = document.getElementById('login-btn');
+        loginBtn.addEventListener('click', async () => {
+            const email = document.getElementById('login-epost').value.trim();
+            const password = document.getElementById('login-passord').value;
+            if (!email || !password) { visMelding('login-melding', 'Fyll inn e-post og passord.', true); return; }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logger inn...';
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Logg inn';
+
+            if (error) {
+                visMelding('login-melding',
+                    error.message === 'Invalid login credentials'
+                        ? 'Feil e-post eller passord.'
+                        : error.message, true);
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Signup
+        const signupBtn = document.getElementById('signup-btn');
+        signupBtn.addEventListener('click', async () => {
+            const brukernavn = document.getElementById('signup-brukernavn').value.trim();
+            const email = document.getElementById('signup-epost').value.trim();
+            const password = document.getElementById('signup-passord').value;
+            if (!brukernavn) { visMelding('signup-melding', 'Velg et brukernavn.', true); return; }
+            if (!email || !password) { visMelding('signup-melding', 'Fyll inn e-post og passord.', true); return; }
+            if (password.length < 6) { visMelding('signup-melding', 'Passord må være minst 6 tegn.', true); return; }
+
+            signupBtn.disabled = true;
+            signupBtn.textContent = 'Oppretter konto...';
+            const { error } = await sb.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { brukernavn: brukernavn }
+                }
+            });
+            signupBtn.disabled = false;
+            signupBtn.textContent = 'Opprett konto';
+
+            if (error) {
+                visMelding('signup-melding', error.message, true);
+            } else {
+                document.getElementById('signup-form-innhold').style.display = 'none';
+                document.getElementById('signup-suksess').classList.add('aktiv');
+            }
+        });
+
+        // Enter-tast
+        document.getElementById('login-passord').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') loginBtn.click();
+        });
+        document.getElementById('login-epost').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('login-passord').focus();
+        });
+        document.getElementById('signup-brukernavn').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('signup-epost').focus();
+        });
+        document.getElementById('signup-epost').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('signup-passord').focus();
+        });
+        document.getElementById('signup-passord').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') signupBtn.click();
+        });
+    })();
+    </script>
+</body>
+</html>
